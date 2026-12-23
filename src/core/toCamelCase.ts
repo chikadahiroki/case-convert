@@ -18,14 +18,14 @@ export type CamelCase<S extends string> = string extends S
  * @example { user_name: "John Doe" } -> { userName: "John Doe" }
  */
 export type CamelCaseKeys<T> = {
-	[K in keyof T as CamelCase<K & string>]: T[K] extends readonly (infer U)[]
-		? U extends object
-			? readonly CamelCaseKeys<U>[]
-			: T[K]
-		: T[K] extends object
-			? CamelCaseKeys<T[K]>
-			: T[K];
+	[K in keyof T as CamelCase<K & string>]: CamelCaseValue<T[K]>;
 };
+
+type CamelCaseValue<V> = V extends readonly unknown[]
+	? { [I in keyof V]: CamelCaseValue<V[I]> }
+	: V extends object
+		? CamelCaseKeys<V>
+		: V;
 
 /**
  * Converts a string to camelCase format.

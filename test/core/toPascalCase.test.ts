@@ -37,6 +37,21 @@ describe("toPascalCase", () => {
 	});
 
 	describe("object conversion", () => {
+		it("converts keys of nested objects in unions and arrays", () => {
+			const input = {} as {
+				price_change: { change_amount: number } | null;
+				sale_info: { sale_price: number } | undefined;
+				product_list: ({ product_name: string } | null)[];
+				tag_names: string[];
+			};
+			expectTypeOf(toPascalCase(input)).toEqualTypeOf<{
+				PriceChange: { ChangeAmount: number } | null;
+				SaleInfo: { SalePrice: number } | undefined;
+				ProductList: ({ ProductName: string } | null)[];
+				TagNames: string[];
+			}>();
+		});
+
 		it("keeps the index signature of Record<string, T>", () => {
 			const input: Record<string, string | string[] | undefined> = {
 				user_id: "1",
