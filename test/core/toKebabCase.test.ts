@@ -37,6 +37,21 @@ describe("toKebabCase", () => {
 	});
 
 	describe("object conversion", () => {
+		it("converts keys of nested objects in unions and arrays", () => {
+			const input = {} as {
+				priceChange: { changeAmount: number } | null;
+				saleInfo: { salePrice: number } | undefined;
+				productList: ({ productName: string } | null)[];
+				tagNames: string[];
+			};
+			expectTypeOf(toKebabCase(input)).toEqualTypeOf<{
+				"price-change": { "change-amount": number } | null;
+				"sale-info": { "sale-price": number } | undefined;
+				"product-list": ({ "product-name": string } | null)[];
+				"tag-names": string[];
+			}>();
+		});
+
 		it("keeps the index signature of Record<string, T>", () => {
 			const input: Record<string, string | string[] | undefined> = {
 				user_id: "1",

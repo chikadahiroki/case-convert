@@ -18,14 +18,14 @@ export type PascalCase<S extends string> = string extends S
  * @example { user_name: "John Doe" } -> { UserName: "John Doe" }
  */
 export type PascalCaseKeys<T> = {
-	[K in keyof T as PascalCase<K & string>]: T[K] extends readonly (infer U)[]
-		? U extends object
-			? readonly PascalCaseKeys<U>[]
-			: T[K]
-		: T[K] extends object
-			? PascalCaseKeys<T[K]>
-			: T[K];
+	[K in keyof T as PascalCase<K & string>]: PascalCaseValue<T[K]>;
 };
+
+type PascalCaseValue<V> = V extends readonly unknown[]
+	? { [I in keyof V]: PascalCaseValue<V[I]> }
+	: V extends object
+		? PascalCaseKeys<V>
+		: V;
 
 /**
  * Converts a string to PascalCase format.

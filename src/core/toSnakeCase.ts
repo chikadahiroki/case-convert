@@ -18,14 +18,14 @@ export type SnakeCase<S extends string> = string extends S
  * @example { userName: "John Doe" } -> { user_name: "John Doe" }
  */
 export type SnakeCaseKeys<T> = {
-	[K in keyof T as SnakeCase<K & string>]: T[K] extends readonly (infer U)[]
-		? U extends object
-			? readonly SnakeCaseKeys<U>[]
-			: T[K]
-		: T[K] extends object
-			? SnakeCaseKeys<T[K]>
-			: T[K];
+	[K in keyof T as SnakeCase<K & string>]: SnakeCaseValue<T[K]>;
 };
+
+type SnakeCaseValue<V> = V extends readonly unknown[]
+	? { [I in keyof V]: SnakeCaseValue<V[I]> }
+	: V extends object
+		? SnakeCaseKeys<V>
+		: V;
 
 /**
  * Converts a string to snake_case format.

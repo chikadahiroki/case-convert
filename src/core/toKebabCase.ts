@@ -18,14 +18,14 @@ export type KebabCase<S extends string> = string extends S
  * @example { userName: "John Doe" } -> { "user-name": "John Doe" }
  */
 export type KebabCaseKeys<T> = {
-	[K in keyof T as KebabCase<K & string>]: T[K] extends readonly (infer U)[]
-		? U extends object
-			? readonly KebabCaseKeys<U>[]
-			: T[K]
-		: T[K] extends object
-			? KebabCaseKeys<T[K]>
-			: T[K];
+	[K in keyof T as KebabCase<K & string>]: KebabCaseValue<T[K]>;
 };
+
+type KebabCaseValue<V> = V extends readonly unknown[]
+	? { [I in keyof V]: KebabCaseValue<V[I]> }
+	: V extends object
+		? KebabCaseKeys<V>
+		: V;
 
 /**
  * Converts a string to kebab-case format.

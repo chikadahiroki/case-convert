@@ -37,6 +37,21 @@ describe("toSnakeCase", () => {
 	});
 
 	describe("object conversion", () => {
+		it("converts keys of nested objects in unions and arrays", () => {
+			const input = {} as {
+				priceChange: { changeAmount: number } | null;
+				saleInfo: { salePrice: number } | undefined;
+				productList: ({ productName: string } | null)[];
+				tagNames: string[];
+			};
+			expectTypeOf(toSnakeCase(input)).toEqualTypeOf<{
+				price_change: { change_amount: number } | null;
+				sale_info: { sale_price: number } | undefined;
+				product_list: ({ product_name: string } | null)[];
+				tag_names: string[];
+			}>();
+		});
+
 		it("keeps the index signature of Record<string, T>", () => {
 			const input: Record<string, string | string[] | undefined> = {
 				user_id: "1",

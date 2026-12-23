@@ -18,14 +18,14 @@ export type UpperCase<S extends string> = string extends S
  * @example { userName: "John Doe" } -> { USER_NAME: "John Doe" }
  */
 export type UpperCaseKeys<T> = {
-	[K in keyof T as UpperCase<K & string>]: T[K] extends readonly (infer U)[]
-		? U extends object
-			? readonly UpperCaseKeys<U>[]
-			: T[K]
-		: T[K] extends object
-			? UpperCaseKeys<T[K]>
-			: T[K];
+	[K in keyof T as UpperCase<K & string>]: UpperCaseValue<T[K]>;
 };
+
+type UpperCaseValue<V> = V extends readonly unknown[]
+	? { [I in keyof V]: UpperCaseValue<V[I]> }
+	: V extends object
+		? UpperCaseKeys<V>
+		: V;
 
 /**
  * Converts a string to UPPER_SNAKE_CASE format.

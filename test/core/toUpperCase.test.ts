@@ -37,6 +37,21 @@ describe("toUpperCase", () => {
 	});
 
 	describe("object conversion", () => {
+		it("converts keys of nested objects in unions and arrays", () => {
+			const input = {} as {
+				priceChange: { changeAmount: number } | null;
+				saleInfo: { salePrice: number } | undefined;
+				productList: ({ productName: string } | null)[];
+				tagNames: string[];
+			};
+			expectTypeOf(toUpperCase(input)).toEqualTypeOf<{
+				PRICE_CHANGE: { CHANGE_AMOUNT: number } | null;
+				SALE_INFO: { SALE_PRICE: number } | undefined;
+				PRODUCT_LIST: ({ PRODUCT_NAME: string } | null)[];
+				TAG_NAMES: string[];
+			}>();
+		});
+
 		it("keeps the index signature of Record<string, T>", () => {
 			const input: Record<string, string | string[] | undefined> = {
 				user_id: "1",
